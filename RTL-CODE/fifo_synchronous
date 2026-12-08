@@ -1,0 +1,23 @@
+module fifo_synchronous(input [7:0]din,input clk,rst,r,w,output full,empty,output reg [7:0]dout);
+reg [7:0]mem[7:0];
+reg [3:0]wtpr,rtpr;
+assign full=((rtpr[2:0]==wtpr[2:0])&&(wtpr[3]!=rtpr[3]));
+assign empty=(wtpr==rtpr);
+always @(posedge clk)begin
+if(rst) begin
+dout<=0;
+wtpr<=0;
+rtpr<=0;
+end
+else begin 
+    if(w && !full) begin
+        mem[wtpr[2:0]]<=din;
+        wtpr<=wtpr+1;
+    end
+    if(r && !empty) begin
+        dout<=mem[rtpr[2:0]];
+        rtpr<=rtpr+1;
+    end
+end
+end
+endmodule
