@@ -1,0 +1,45 @@
+module tb_fifo;
+reg [7:0]din;
+reg clk,rst,r,w;
+wire full,empty;
+wire [7:0]dout;
+always #5clk=~clk;
+fifo_synchronous ff(din,clk,rst,r,w,full,empty,dout);
+initial begin
+clk=0;rst=1;r=0;w=0;din=0;
+#10rst=0;
+repeat(8) begin
+        w = 1;
+        din = $random;
+        @(posedge clk);
+        #1;
+        $display("WRITE: din=%d full=%d empty=%d",din, full, empty);
+end
+w = 0;
+repeat(8) begin
+    r = 1;
+   
+    @(posedge clk);
+    #1;
+    $display("READ: dout=%d empty=%d",dout, empty);
+end
+r = 0;
+//repeat(4)begin
+//    r=1;
+//    @(posedge clk);
+//end
+//r=0;
+//repeat(4)begin
+//    w=1;
+//    din=$random;
+//    @(posedge clk);
+//end
+//w=0;
+//repeat(3)begin
+//    r=1;
+//    @(posedge clk);
+//end
+//r=0;
+$finish;
+end
+endmodule
